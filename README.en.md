@@ -149,7 +149,12 @@ Go to https://vercel.com/new, select **Import** to import the repository you jus
    ```bash
    UPTIME_KUMA_BASE_URL=https://your-kuma-instance.com
    PAGE_ID=your_status_page_id
+   DATABASE_URL=file:./data/kuma.db
+   ADMIN_USER=admin
+   ADMIN_PASS=adminpaass
    ```
+
+   _Update `ADMIN_USER`/`ADMIN_PASS` to control the admin login. `DATABASE_URL` defaults to persisting the SQLite database under `./data`._
 
    _Example: For URL `https://status.kuma-mieru.invalid/status/prod`, set:  
    `UPTIME_KUMA_BASE_URL=https://status.kuma-mieru.invalid`  
@@ -192,7 +197,12 @@ Go to https://vercel.com/new, select **Import** to import the repository you jus
    ```
    UPTIME_KUMA_BASE_URL=https://example.kuma-mieru.invalid
    PAGE_ID=your-status-page-id
+   DATABASE_URL=file:./data/kuma.db
+   ADMIN_USER=admin
+   ADMIN_PASS=adminpaass
    ```
+
+   _The bundled Compose file mounts `./data` into the container at `/app/data` so your SQLite database and admin settings persist across restarts. On startup the container automatically runs `bun prisma generate` and `bun prisma migrate deploy`, keeping the schema up to date without manual steps._
 
 3. **Start Services**
 
@@ -229,7 +239,7 @@ Go to https://vercel.com/new, select **Import** to import the repository you jus
    cp .env.example .env
    ```
 
-   Please refer to the [Environment Variables](#environment-variables) section for more details.
+   Please refer to the [Environment Variables](#environment-variables) section for more details on required values (including `DATABASE_URL` and the admin credentials).
 
 3. **Run Container**
 
@@ -237,8 +247,12 @@ Go to https://vercel.com/new, select **Import** to import the repository you jus
    docker run -d \
      --name kuma-mieru \
      -p 3883:3000 \
+     -v ./data:/app/data \
      -e UPTIME_KUMA_BASE_URL=https://example.kuma-mieru.invalid \
      -e PAGE_ID=your-status-page-id \
+     -e DATABASE_URL=file:./data/kuma.db \
+     -e ADMIN_USER=admin \
+     -e ADMIN_PASS=adminpaass \
      kuma-mieru
    ```
 
@@ -252,6 +266,9 @@ Then, the environment variables you need to configure are as follows:
 | ------------------------ | -------- | --------------------------------------- | ---------------------------------- |
 | UPTIME_KUMA_BASE_URL     | Yes      | Base URL of Uptime Kuma instance        | https://example.kuma-mieru.invalid |
 | PAGE_ID                  | Yes      | Status page path of Uptime Kuma         | test1                              |
+| DATABASE_URL             | Yes      | SQLite connection string for Prisma     | file:./data/kuma.db                |
+| ADMIN_USER               | Yes      | Default admin username                  | admin                              |
+| ADMIN_PASS               | Yes      | Default admin password                  | adminpaass                         |
 | FEATURE_EDIT_THIS_PAGE   | No       | Whether to show "Edit This Page" button | false                              |
 | FEATURE_SHOW_STAR_BUTTON | No       | Whether to show "Star on Github" button | true                               |
 | FEATURE_TITLE            | No       | Custom page title                       | My Monitoring Dashboard            |

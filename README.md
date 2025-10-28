@@ -158,7 +158,17 @@ Fork 本仓库到您的 GitHub 用户下，如图所示：
    cp .env.example .env
    ```
 
-   `.env` 文件中 **必填** 的环境变量，可参考 [环境变量配置](#环境变量配置) 章节。
+   `.env` 文件中 **必填** 的环境变量，可参考 [环境变量配置](#环境变量配置) 章节，例如：
+
+   ```bash
+   UPTIME_KUMA_BASE_URL=https://your-kuma-instance.com
+   PAGE_ID=your_status_page_id
+   DATABASE_URL=file:./data/kuma.db
+   ADMIN_USER=admin
+   ADMIN_PASS=adminpaass
+   ```
+
+   _请根据需要修改 `ADMIN_USER` / `ADMIN_PASS`，`DATABASE_URL` 默认会在 `./data` 目录下生成 SQLite 文件。_
 
 4. **启动开发服务器**
 
@@ -194,7 +204,17 @@ Fork 本仓库到您的 GitHub 用户下，如图所示：
    cp .env.example .env
    ```
 
-   参考 [环境变量配置](#环境变量配置) 章节，配置必要的环境变量。
+   参考 [环境变量配置](#环境变量配置) 章节，配置必要的环境变量，例如：
+
+   ```
+   UPTIME_KUMA_BASE_URL=https://example.kuma-mieru.invalid
+   PAGE_ID=your-status-page-id
+   DATABASE_URL=file:./data/kuma.db
+   ADMIN_USER=admin
+   ADMIN_PASS=adminpaass
+   ```
+
+   _默认的 Docker Compose 会将本地 `./data` 目录挂载到容器内的 `/app/data`，确保 SQLite 数据库在重启后依旧可用。容器启动时会自动执行 `bun prisma generate` 与 `bun prisma migrate deploy`，无需额外手动迁移。_
 
 3. **启动服务**
 
@@ -235,7 +255,7 @@ docker build -t kuma-mieru .
 cp .env.example .env
 ```
 
-请参考 [环境变量配置](#环境变量配置) 章节，修改 `.env` 文件中的 `UPTIME_KUMA_BASE_URL` 和 `PAGE_ID` 变量。
+请参考 [环境变量配置](#环境变量配置) 章节，修改 `.env` 文件中的关键变量（例如 `UPTIME_KUMA_BASE_URL`、`PAGE_ID`、`DATABASE_URL`、`ADMIN_USER`、`ADMIN_PASS`）。
 
 #### 3. 启动容器服务
 
@@ -245,8 +265,12 @@ cp .env.example .env
 docker run -d \
   --name kuma-mieru \
   -p 3883:3000 \
+  -v ./data:/app/data \
   -e UPTIME_KUMA_BASE_URL="..." \
   -e PAGE_ID="..." \
+  -e DATABASE_URL="file:./data/kuma.db" \
+  -e ADMIN_USER="admin" \
+  -e ADMIN_PASS="adminpaass" \
   kuma-mieru
 ```
 
@@ -256,15 +280,18 @@ docker run -d \
 
 那么您需要配置的环境变量如下：
 
-| 变量名                   | 必填 | 说明                           | 示例/默认值                                        |
-| ------------------------ | ---- | ------------------------------ | -------------------------------------------------- |
-| UPTIME_KUMA_BASE_URL     | Yes  | Uptime Kuma 实例的基础 URL     | https://example.kuma-mieru.invalid                 |
-| PAGE_ID                  | Yes  | Uptime Kuma 实例的状态页面 ID  | test1                                              |
-| FEATURE_EDIT_THIS_PAGE   | No   | 是否展示 "Edit This Page" 按钮 | false                                              |
-| FEATURE_SHOW_STAR_BUTTON | No   | 是否展示 "Star on Github" 按钮 | true                                               |
-| FEATURE_TITLE            | No   | 自定义页面标题                 | Kuma Mieru                                         |
-| FEATURE_DESCRIPTION      | No   | 自定义页面描述                 | A beautiful and modern uptime monitoring dashboard |
-| FEATURE_ICON             | No   | 自定义页面图标URL              | /icon.svg                                          |
+| 变量名                   | 必填 | 说明                             | 示例/默认值                                        |
+| ------------------------ | ---- | -------------------------------- | -------------------------------------------------- |
+| UPTIME_KUMA_BASE_URL     | Yes  | Uptime Kuma 实例的基础 URL       | https://example.kuma-mieru.invalid                 |
+| PAGE_ID                  | Yes  | Uptime Kuma 实例的状态页面 ID    | test1                                              |
+| DATABASE_URL             | Yes  | Prisma 使用的 SQLite 连接字符串 | file:./data/kuma.db                                |
+| ADMIN_USER               | Yes  | 默认后台用户名                   | admin                                              |
+| ADMIN_PASS               | Yes  | 默认后台密码                     | adminpaass                                         |
+| FEATURE_EDIT_THIS_PAGE   | No   | 是否展示 "Edit This Page" 按钮   | false                                              |
+| FEATURE_SHOW_STAR_BUTTON | No   | 是否展示 "Star on Github" 按钮   | true                                               |
+| FEATURE_TITLE            | No   | 自定义页面标题                   | Kuma Mieru                                         |
+| FEATURE_DESCRIPTION      | No   | 自定义页面描述                   | A beautiful and modern uptime monitoring dashboard |
+| FEATURE_ICON             | No   | 自定义页面图标URL                | /icon.svg                                          |
 
 ## 与 Uptime Kuma 集成 :link:
 

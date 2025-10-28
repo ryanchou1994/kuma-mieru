@@ -50,6 +50,8 @@ RUN set -e && \
 FROM oven/bun:1.2-alpine
 WORKDIR /app
 
+RUN mkdir -p /app/data
+
 ARG PORT=3000
 ARG HOSTNAME="0.0.0.0"
 ARG NODE_ENV=production
@@ -102,4 +104,4 @@ EXPOSE ${PORT}
 HEALTHCHECK --interval=30s --timeout=3s \
   CMD curl -f http://localhost:${PORT}/api/health || exit 1
 
-CMD ["bun", "run", "start:docker"]
+CMD ["sh", "-c", "if [ -f /app/prisma/schema.prisma ]; then echo 'Running Prisma migrations...'; bun prisma generate && bun prisma migrate deploy; else echo 'Skipping Prisma migrations (prisma/schema.prisma not found)'; fi && bun run start:docker"]

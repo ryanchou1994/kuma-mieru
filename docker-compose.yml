@@ -13,11 +13,16 @@ services:
       - NODE_ENV=production
       - UPTIME_KUMA_BASE_URL=${UPTIME_KUMA_BASE_URL}
       - PAGE_ID=${PAGE_ID}
+      - DATABASE_URL=${DATABASE_URL}
+      - ADMIN_USER=${ADMIN_USER}
+      - ADMIN_PASS=${ADMIN_PASS}
       - FEATURE_EDIT_THIS_PAGE=${FEATURE_EDIT_THIS_PAGE}
       - FEATURE_SHOW_STAR_BUTTON=${FEATURE_SHOW_STAR_BUTTON}
       - FEATURE_TITLE=${FEATURE_TITLE}
       - FEATURE_DESCRIPTION=${FEATURE_DESCRIPTION}
       - FEATURE_ICON=${FEATURE_ICON}
+    volumes:
+      - ./data:/app/data
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
       interval: 30s
