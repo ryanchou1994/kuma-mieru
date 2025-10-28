@@ -37,6 +37,9 @@ next-env.d.ts
 /.c*
 /sample
 
+data/
+!data/.gitkeep
+
 .env.local
 .env
 .env*

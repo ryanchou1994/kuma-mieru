@@ -11,6 +11,7 @@ ARG FEATURE_TITLE="Uptime Kuma"
 ARG FEATURE_DESCRIPTION="A beautiful and modern uptime monitoring dashboard"
 ARG FEATURE_FEATURE_ICON=
 ARG IS_DOCKER=true
+ARG DATABASE_URL="file:./data/kuma.db"
 
 ENV NODE_ENV=${NODE_ENV} \
   NEXT_TELEMETRY_DISABLED=${NEXT_TELEMETRY_DISABLED} \
@@ -20,7 +21,8 @@ ENV NODE_ENV=${NODE_ENV} \
   FEATURE_SHOW_STAR_BUTTON=${FEATURE_SHOW_STAR_BUTTON} \
   FEATURE_TITLE=${FEATURE_TITLE} \
   FEATURE_DESCRIPTION=${FEATURE_DESCRIPTION} \
-  FEATURE_FEATURE_ICON=${FEATURE_FEATURE_ICON}
+  FEATURE_FEATURE_ICON=${FEATURE_FEATURE_ICON} \
+  DATABASE_URL=${DATABASE_URL}
 
 RUN apk add --no-cache curl
 
@@ -62,6 +64,7 @@ ARG FEATURE_TITLE="Uptime Kuma"
 ARG FEATURE_DESCRIPTION="A beautiful and modern uptime monitoring dashboard"
 ARG FEATURE_FEATURE_ICON=
 ARG IS_DOCKER=true
+ARG DATABASE_URL="file:./data/kuma.db"
 
 ENV PORT=${PORT} \
   HOSTNAME=${HOSTNAME} \
@@ -73,9 +76,11 @@ ENV PORT=${PORT} \
   FEATURE_SHOW_STAR_BUTTON=${FEATURE_SHOW_STAR_BUTTON} \
   FEATURE_TITLE=${FEATURE_TITLE} \
   FEATURE_DESCRIPTION=${FEATURE_DESCRIPTION} \
-  FEATURE_FEATURE_ICON=${FEATURE_FEATURE_ICON}
+  FEATURE_FEATURE_ICON=${FEATURE_FEATURE_ICON} \
+  DATABASE_URL=${DATABASE_URL}
 
 RUN apk add --no-cache curl
+RUN mkdir -p /app/data
 
 RUN if [ "$UPTIME_KUMA_BASE_URL" = "https://whimsical-sopapillas-78abba.netlify.app" ]; then \
   echo "Warning: Using default UPTIME_KUMA_BASE_URL. Consider setting your own URL."; \
@@ -90,6 +95,7 @@ COPY --from=builder /app/public ./public
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/bun.lock ./
 COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/prisma ./prisma
 # Generated config files
 COPY --from=builder /app/config ./config
 # Scripts & Utilities

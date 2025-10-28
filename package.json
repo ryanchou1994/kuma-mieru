@@ -12,12 +12,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun run generate && bun run lint:fix && next dev --turbopack --port 3881",
-    "start": "bun run generate && bun ./scripts/init-start.ts && bun .next/standalone/server.js",
-    "start:docker": "bun run generate && bun run scripts/docker-init.ts && bun ./server.js",
-    "build": "bun run generate && next build",
-    "build:analyze": "bun run generate && ANALYZE=true next build",
-    "build:cloudflare": "CF_DEPLOYMENT=true bun run generate && opennextjs-cloudflare build",
+    "dev": "bun run generate && bun run prisma:generate && bun run lint:fix && next dev --turbopack --port 3881",
+    "start": "bun run generate && bun run prisma:generate && bun run prisma:migrate && bun run prisma:seed && bun ./scripts/init-start.ts && bun .next/standalone/server.js",
+    "start:docker": "bun run generate && bun run prisma:generate && bun run prisma:migrate && bun run prisma:seed && bun run scripts/docker-init.ts && bun ./server.js",
+    "build": "bun run generate && bun run prisma:generate && next build",
+    "build:analyze": "bun run generate && bun run prisma:generate && ANALYZE=true next build",
+    "build:cloudflare": "CF_DEPLOYMENT=true bun run generate && bun run prisma:generate && opennextjs-cloudflare build",
     "deploy:cloudflare": "CF_DEPLOYMENT=true opennextjs-cloudflare deploy",
     "lint": "biome check .",
     "lint:fix": "biome check --write . && biome format --write .",
@@ -25,7 +25,10 @@
     "generate": "bun scripts/generate-config.ts && bun scripts/generate-image-domains.ts && bun scripts/banner.ts",
     "generate:config": "bun scripts/generate-config.ts",
     "generate:domains": "bun scripts/generate-image-domains.ts",
-    "generate:banner": "bun scripts/banner.ts"
+    "generate:banner": "bun scripts/banner.ts",
+    "prisma:generate": "bun scripts/run-prisma.ts generate",
+    "prisma:migrate": "bun scripts/run-prisma.ts migrate deploy",
+    "prisma:seed": "bun scripts/run-prisma.ts db seed"
   },
   "dependencies": {
     "@heroui/react": "^2.8.3",
@@ -34,6 +37,7 @@
     "@mdx-js/react": "^3.1.1",
     "@next/bundle-analyzer": "^15.5.2",
     "@opennextjs/cloudflare": "^1.8.0",
+    "@prisma/client": "^5.22.0",
     "@react-aria/ssr": "3.9.7",
     "@react-aria/visually-hidden": "3.8.20",
     "@tailwindcss/postcss": "^4.1.13",
@@ -52,10 +56,12 @@
     "next": "^15.5.2",
     "next-intl": "^4.3.7",
     "next-themes": "^0.4.6",
+    "prisma": "^5.22.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "recharts": "^2.15.4",
     "sanitize-html": "^2.17.0",
+    "server-only": "0.0.1",
     "sonner": "^2.0.7",
     "swr": "^2.3.6",
     "tailwind-merge": "^3.3.1",
@@ -88,5 +94,8 @@
     "esbuild",
     "sharp",
     "workerd"
-  ]
+  ],
+  "prisma": {
+    "seed": "bun ./prisma/seed.ts"
+  }
 }
